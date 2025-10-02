@@ -1,7 +1,38 @@
+# version: '3.9'
+
+# services:
+#   backend:
+#     build: ./server
+#     ports:
+#       - "5000:5000"
+
 version: '3.9'
 
 services:
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: ehealth_user
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: ehealth
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
   backend:
     build: ./server
+    container_name: ehealth_backend
     ports:
       - "5000:5000"
+    environment:
+      DB_USER: ehealth_user
+      DB_PASSWORD: secret
+      DB_NAME: ehealth
+      DB_HOST: db
+    depends_on:
+      - db
+
+volumes:
+  db_data:
